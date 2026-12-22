@@ -27,6 +27,11 @@ Files identical to upstream (no modification):
   activation triggers.
 - **Checklist step 6 and the "Documentation" section** — the spec is no longer
   committed automatically; the user commits manually.
+- **Checklist step 1 and the "Mapping the code" section** — the code is mapped
+  by the `investigator` sub-agent (inline, as a persona, on CLIs without native
+  sub-agents) instead of being read directly. Upstream only
+  says "check files, docs, recent commits", and planning sessions were filling
+  the main context with source files.
 - **"Documentation" section** — removed the reference to the
   `elements-of-style:writing-clearly-and-concisely` skill, which is not part of
   this plugin.

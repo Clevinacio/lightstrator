@@ -85,8 +85,8 @@ plan-mode      diálogo          tasks e steps      do usuário     task a task
 **1. Entra em plan mode.** O hook injeta o lembrete: brainstorming antes de
 qualquer plano.
 
-**2. `brainstorming`.** Uma pergunta por vez até o design fechar. Nada de
-código antes da sua aprovação.
+**2. `brainstorming`.** Mapeia o código com o `investigator` e depois faz uma
+pergunta por vez até o design fechar. Nada de código antes da sua aprovação.
 
 **3. `writing-plans`.** Escreve o plano em tasks pequenas, cada uma com
 arquivos exatos, assinaturas, regras, casos de teste e comando de verificação.

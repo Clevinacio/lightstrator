@@ -85,8 +85,8 @@ plan-mode      dialogue         tasks and steps    approval        task by task
 **1. Enter plan mode.** The hook injects the reminder: brainstorming before any
 plan.
 
-**2. `brainstorming`.** One question at a time until the design is settled. No
-code before your approval.
+**2. `brainstorming`.** Maps the code with `investigator`, then asks one question
+at a time until the design is settled. No code before your approval.
 
 **3. `writing-plans`.** Writes the plan as small tasks, each with exact files,
 signatures, rules, test cases and a verification command. Full code only where

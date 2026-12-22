@@ -27,7 +27,7 @@ Every project goes through this process. A todo list, a single-function utility,
 
 You MUST create a task for each of these items and complete them in order:
 
-1. **Explore project context** — check files, docs, recent commits
+1. **Explore project context** — read the request and its docs yourself, map the code with the `investigator` sub-agent (see "Mapping the code" below)
 2. **Offer the visual companion just-in-time** — NOT upfront. The first time a question would genuinely be clearer shown than described, offer it then (its own message); on approval its browser tab opens for you. If no visual question ever arises, never offer it. See the Visual Companion section below.
 3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
@@ -70,13 +70,24 @@ digraph brainstorming {
 
 **Understanding the idea:**
 
-- Check out the current project state first (files, docs, recent commits)
+- Check out the current project state first (request, docs, recent commits, code map)
 - Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
 - If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle.
 - For appropriately-scoped projects, ask questions one at a time to refine the idea
 - Prefer multiple choice questions when possible, but open-ended is fine too
 - Only one question per message - if a topic needs more exploration, break it into multiple questions
 - Focus on understanding: purpose, constraints, success criteria
+
+**Mapping the code:**
+
+Whatever you read here stays in context and is resent on every turn until the plan is saved, so the wide search belongs in a sub-agent.
+
+- Delegate to `investigator` before opening source files. Ask what the design depends on: which files change, how the flow works today, the closest existing implementation to follow, and which tests cover it. Unrelated areas (backend and frontend, for example) go as parallel delegations.
+- Ask for `path:line` with exact signatures, values and messages, so the answer feeds the spec and the plan directly.
+- Long documents from sibling tasks (specs, plans, test cases) go in the same delegation, unless you need their exact wording.
+- Afterwards, open only the ranges you need to settle a decision or quote exactly. Do not reread what the map already answers.
+- Skip the delegation when the files and the pattern to follow are already in context, or when there is no existing code to map.
+- If this CLI has no native sub-agents, do not try to delegate: take on the `investigator` persona and answer the same questions inline, searching first and opening only the ranges that matter.
 
 **Exploring approaches:**
 
