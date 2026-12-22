@@ -15,7 +15,7 @@ See vendor/superpowers/UPSTREAM.md and NOTICE.
 
 ## Overview
 
-Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, code, testing, docs they might need to check, how to test it. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, signatures, rules, test cases, docs they might need to check, how to test it. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
 
 Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
 
@@ -53,6 +53,27 @@ configuration, scaffolding, and documentation steps into the task whose
 deliverable needs them; split only where a reviewer could meaningfully
 reject one task while approving its neighbor. Each task ends with an
 independently testable deliverable.
+
+## Level of Detail
+
+The plan carries decisions, not a draft of the implementation. Code written in
+the plan gets written again during execution, so it belongs here only when it
+decides something.
+
+**Always write:**
+- exact paths, and the existing file to follow as a pattern (`path:line`)
+- the signature of everything created or changed
+- business rules, with exact values and messages
+- test cases: name, input, expected result
+- verification commands, with expected output
+
+**Write the full code only for:** migrations, contracts (schemas, payloads),
+non-obvious queries, algorithms or concurrency, and anything two competent
+engineers would write with different behavior.
+
+**Write the full code everywhere** only when the user asks for it.
+
+The bar: whoever executes a step never has to make a product or design decision.
 
 ## Bite-Sized Task Granularity
 
@@ -104,29 +125,25 @@ include this section.]
   and return types. A task's implementer sees only their own task; this
   block is how they learn the names and types neighboring tasks use.]
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Write the failing tests**
 
-```python
-def test_specific_behavior():
-    result = function(input)
-    assert result == expected
-```
+- `test_specific_behavior`: `function(valid_input)` → returns `expected`
+- `test_rejects_empty_input`: `function("")` → raises `ValueError("input is required")`
 
-- [ ] **Step 2: Run test to verify it fails**
+- [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `pytest tests/path/test.py::test_name -v`
+Run: `pytest tests/path/test.py -v`
 Expected: FAIL with "function not defined"
 
 - [ ] **Step 3: Write minimal implementation**
 
-```python
-def function(input):
-    return expected
-```
+`def function(input: str) -> Result`, following `src/path/similar.py:40`:
+- empty input → `ValueError("input is required")`
+- [each remaining rule, with its exact value]
 
-- [ ] **Step 4: Run test to verify it passes**
+- [ ] **Step 4: Run the tests to verify they pass**
 
-Run: `pytest tests/path/test.py::test_name -v`
+Run: `pytest tests/path/test.py -v`
 Expected: PASS
 
 - [ ] **Step 5: Commit**
@@ -142,14 +159,14 @@ git commit -m "feat: add specific feature"
 Every step must contain the actual content an engineer needs. These are **plan failures** — never write them:
 - "TBD", "TODO", "implement later", "fill in details"
 - "Add appropriate error handling" / "add validation" / "handle edge cases"
-- "Write tests for the above" (without actual test code)
-- "Similar to Task N" (repeat the code — the engineer may be reading tasks out of order)
-- Steps that describe what to do without showing how (code blocks required for code steps)
+- "Write tests for the above" (without naming each case, its input and its expected result)
+- "Similar to Task N" (repeat the details — the engineer may be reading tasks out of order)
+- Steps that leave a decision open: a missing signature, rule, value, message or pattern to follow
 - References to types, functions, or methods not defined in any task
 
 ## Remember
 - Exact file paths always
-- Complete code in every step — if a step changes code, show the code
+- Signatures, rules and test cases in every step; full code only where "Level of Detail" asks for it
 - Exact commands with expected output
 - DRY, YAGNI, TDD, frequent commits
 
@@ -170,11 +187,21 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 After saving the plan, announce where it lives — the exact path, since
 execution starts by reading that file. Then present the plan for user approval.
 
-Approval ends this skill. Execution happens in-session, immediately after, and
-belongs to the **orchestrator** skill: invoke it and follow its "Executing an
-approved plan" section — one task at a time, delegating to `investigator`,
-`quick-fixer` and `debugger` as each task calls for it, running
-`code-reviewer` and ticking the checkboxes before moving on.
+Approval ends this skill. Execution belongs to the **orchestrator** skill
+("Executing an approved plan" section); where it runs depends on the approval:
+
+- **Approved through plan mode:** the harness starts the execution. Invoke
+  `orchestrator` and follow it.
+- **Approved outside plan mode:** stop here. Recommend a new session and hand
+  the user the prompt to paste there, in their language:
+
+  ```
+  Execute the plan <exact path>
+  ```
+
+  This session resends the whole investigation and design dialogue on every
+  turn, and the plan file already holds what execution needs. If the user asks
+  to execute in this session, invoke `orchestrator` here.
 
 Do not start implementing straight from this skill, and do not implement the
 whole plan in one pass.

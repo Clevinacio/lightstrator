@@ -20,11 +20,11 @@ ORCHESTRATOR ACTIVE — before using Read/Grep/Edit/Bash yourself: understand co
 
 ## Executing an approved plan
 
-This CLI has neither plan mode nor the hook that announces approval. When a
-plan is approved by the user — through `writing-plans` or any other path —
-apply the same protocol:
+This CLI has neither plan mode nor the hook that announces approval. When the
+user asks for an approved plan to be executed — in this session or in a new
+one — apply the same protocol:
 
-PLAN APPROVED — execution starts now, under orchestrator routing. Work task by task, in plan order: missing context→investigator, mechanical fix→quick-fixer, root cause→debugger; implementation with design decisions is yours. Delegate via Task(subagent_type="lightstrator:<name>"). At the end of each task: code-reviewer, tick the checkbox in the plan file, commit. Do not implement the whole plan at once and do not skip the review.
+PLAN APPROVED — execution starts now, under orchestrator routing. Work task by task, in plan order: missing context→investigator, mechanical fix→quick-fixer, root cause→debugger; implementation with design decisions is yours. Delegate via Task(subagent_type="lightstrator:<name>"). At the end of each task: run its verification; code-reviewer only if it touches migration, auth or permissions, payment or irreversible data changes; tick the checkbox in the plan file; commit. After the last task: code-reviewer once over the whole diff. Do not implement the whole plan at once and do not skip the final review.
 
 ## Personas
 
@@ -33,7 +33,7 @@ personas: take on the matching role when the described situation occurs.
 
 ### code-reviewer
 
-Reviews code changes for quality, security, performance and adherence to good practices. Use PROACTIVELY after any significant edit, before commit, or when the user asks for a review — "review" / "revise" / "revisão", "take a look at this" / "dá uma olhada nisso". Replies in caveman style (compressed) to save tokens, in the format used by the /caveman-review command.
+Reviews code changes for quality, security, performance and adherence to good practices. Use PROACTIVELY after any significant edit, before commit (while executing a plan, only at the points the orchestrator skill sets), or when the user asks for a review — "review" / "revise" / "revisão", "take a look at this" / "dá uma olhada nisso". Replies in caveman style (compressed) to save tokens, in the format used by the /caveman-review command.
 
 Tools: Read, Grep, Glob, Bash.
 

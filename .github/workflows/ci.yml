@@ -88,6 +88,7 @@ jobs:
           check agents/debugger.md '"deveria funcionar mas não funciona"'
           check agents/debugger.md '"debuga"'
           check agents/debugger.md '"teste falhando"'
+          check skills/orchestrator/SKILL.md '"execute o plano"'
           check skills/orchestrator/SKILL.md '"implemente"'
           check skills/orchestrator/SKILL.md '"investigue"'
           check skills/orchestrator/SKILL.md '"corrija"'

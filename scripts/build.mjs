@@ -110,9 +110,9 @@ ${orchestrator}
 
 ## Executing an approved plan
 
-This CLI has neither plan mode nor the hook that announces approval. When a
-plan is approved by the user — through \`writing-plans\` or any other path —
-apply the same protocol:
+This CLI has neither plan mode nor the hook that announces approval. When the
+user asks for an approved plan to be executed — in this session or in a new
+one — apply the same protocol:
 
 ${planApproved}
 

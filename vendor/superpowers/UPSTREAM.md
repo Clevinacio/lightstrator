@@ -50,8 +50,13 @@ Files identical to upstream (no modification):
 - **Plan header** — the "For agentic workers" line that required
   `superpowers:subagent-driven-development` or `superpowers:executing-plans` was
   replaced by a simple note about the checkbox syntax.
-- **"Remember" section** — added (exact paths, complete code in every step,
-  commands with expected output, DRY/YAGNI/TDD/frequent commits).
+- **"Remember" section** — added (exact paths, signatures, rules and test cases
+  in every step, commands with expected output, DRY/YAGNI/TDD/frequent commits).
+- **"Level of Detail" section** — added. Upstream requires complete code in
+  every step; here the plan carries signatures, rules and test cases, and full
+  code only where it decides behavior, because code in the plan was being
+  written twice. The "Overview", "Task Structure" and "No Placeholders" sections
+  were adjusted to match.
 - **"Overview" section — where to save the plan** — the single path
   `docs/superpowers/plans/` became a per-context rule: in plan mode the plan
   goes to the plan file the harness assigned (the only editable file during
@@ -63,7 +68,9 @@ Files identical to upstream (no modification):
   included here, was replaced by the Lightstrator flow: announce the plan's
   exact path, present it for approval (via `ExitPlanMode` in plan mode) and hand
   execution over to the `orchestrator` skill, which drives it task by task,
-  delegating to the sub-agents. Includes the explicit prohibition against
+  delegating to the sub-agents. Outside plan mode it stops after approval and
+  recommends executing in a new session, so the planning context is not resent
+  on every turn. Includes the explicit prohibition against
   implementing straight from this skill or executing the whole plan in one pass.
 
 ### Oh My Pi copies (`omp/skills/`, generated)
