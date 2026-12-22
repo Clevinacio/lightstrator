@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Clevinacio/lightstrator/compare/v0.2.1...v0.3.0) (2026-12-22)
+
+
+### Features
+
+* enxuga planos e separa planejamento de execução ([#12](https://github.com/Clevinacio/lightstrator/issues/12)) ([884a33c](https://github.com/Clevinacio/lightstrator/commit/884a33c1ddbbcb9ab6b82f4220de1d881e837976))
+
 ## [0.2.1](https://github.com/Clevinacio/lightstrator/compare/v0.2.0...v0.2.1) (2026-09-25)
 
 
