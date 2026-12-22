@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Clevinacio/lightstrator/compare/v0.3.0...v0.4.0) (2026-12-22)
+
+
+### Features
+
+* mapeia o código com o investigator no brainstorming ([#14](https://github.com/Clevinacio/lightstrator/issues/14)) ([d476909](https://github.com/Clevinacio/lightstrator/commit/d4769091690193a8a9a975e929d5122850bf0c9f))
+
 ## [0.3.0](https://github.com/Clevinacio/lightstrator/compare/v0.2.1...v0.3.0) (2026-12-22)
 
 
