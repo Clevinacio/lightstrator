@@ -104,10 +104,9 @@ rm "$index"
 ```
 
 Write the hash into the plan's header (`Base: <hash>`) and run
-`git update-ref refs/lightstrator/<plan file name without .md> <hash>`, so
-garbage collection does not remove it between sessions. If the plan already has
-a base, a previous session started the execution: keep it and resume from the
-first unticked checkbox.
+`git update-ref refs/lightstrator/<hash> <hash>`, so garbage collection does not
+remove it between sessions. If the plan already has a base, a previous session
+started the execution: keep it and resume from the first unticked checkbox.
 
 **One task at a time.** Do not implement the whole plan at once. For each task,
 in order:
@@ -144,7 +143,7 @@ start assuming false things.
    shows untracked files. This review is not optional.
 3. Fix the findings and run the affected verification again. Review again only
    if a fix changed the design, with a new end snapshot. Then remove the ref:
-   `git update-ref -d refs/lightstrator/<plan file name without .md>`.
+   `git update-ref -d refs/lightstrator/<base>`.
 4. Report what passed and what did not. An incomplete or skipped task is
    reported as such — do not declare partial completion as done.
 
