@@ -89,18 +89,24 @@ qualquer plano.
 código antes da sua aprovação.
 
 **3. `writing-plans`.** Escreve o plano em tasks pequenas, cada uma com
-arquivos exatos, código e comando de verificação. Em plan mode o plano vai para
-o plan file da sessão; fora dele, para `docs/superpowers/plans/`. O caminho é
-anunciado — a execução começa lendo esse arquivo.
+arquivos exatos, assinaturas, regras, casos de teste e comando de verificação.
+Código completo só onde ele decide algo, como em uma migration. Em plan mode o
+plano vai para o plan file da sessão; fora dele, para `docs/superpowers/plans/`.
+O caminho é anunciado — a execução começa lendo esse arquivo.
 
 **4. Você aprova** via `ExitPlanMode`. A sessão sai para auto mode e o hook
-`PostToolUse` injeta o handoff.
+`PostToolUse` injeta o handoff. Fora do plan mode, a skill para aqui e entrega o
+prompt para uma sessão nova (`Execute o plano <caminho>`): o contexto do
+planejamento fica para trás, em vez de ser reenviado a cada turno. Se você
+pedir, ela continua na mesma sessão.
 
 **5. `orchestrator` executa.** Uma task por vez: lê a task, busca contexto
 faltante com o `investigator` (ou pula, se o plano já trouxe), implementa,
 manda fix mecânico para o `quick-fixer`, chama o `debugger` quando um step
-falha de forma inesperada, roda a verificação, passa o `code-reviewer`, marca
-o checkbox e commita. Só então vai para a próxima.
+falha de forma inesperada, roda a verificação, marca o checkbox e commita. Só
+então vai para a próxima. O `code-reviewer` roda uma vez no fim, sobre o diff
+inteiro; migration, autenticação e permissões, pagamento e mudança irreversível
+de dados também são revisados ao fim da própria task.
 
 Se uma task não bater com o código real, a execução para e te consulta — o
 plano não é corrigido em silêncio.

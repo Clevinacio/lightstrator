@@ -89,18 +89,24 @@ plan.
 code before your approval.
 
 **3. `writing-plans`.** Writes the plan as small tasks, each with exact files,
-code and a verification command. In plan mode the plan goes to the session's
-plan file; outside it, to `docs/superpowers/plans/`. The path is announced —
-execution starts by reading that file.
+signatures, rules, test cases and a verification command. Full code only where
+it decides something, such as a migration. In plan mode the plan goes to the
+session's plan file; outside it, to `docs/superpowers/plans/`. The path is
+announced — execution starts by reading that file.
 
 **4. You approve** via `ExitPlanMode`. The session drops to auto mode and the
-`PostToolUse` hook injects the handoff.
+`PostToolUse` hook injects the handoff. Outside plan mode, the skill stops here
+and gives you the prompt for a new session (`Execute the plan <path>`): the
+planning context stays behind instead of being resent on every turn. Ask, and it
+continues in the same session.
 
 **5. `orchestrator` executes.** One task at a time: reads the task, fetches
 missing context with `investigator` (or skips it, if the plan already carried
 it), implements, sends mechanical fixes to `quick-fixer`, calls `debugger` when
-a step fails unexpectedly, runs the verification, passes it through
-`code-reviewer`, ticks the checkbox and commits. Only then does it move on.
+a step fails unexpectedly, runs the verification, ticks the checkbox and
+commits. Only then does it move on. `code-reviewer` runs once at the end, over
+the whole diff; migrations, authentication and permissions, payments and
+irreversible data changes are also reviewed at the end of their own task.
 
 If a task does not match the real code, execution stops and asks you — the plan
 is not fixed silently.

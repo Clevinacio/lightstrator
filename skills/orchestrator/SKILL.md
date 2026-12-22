@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Routes implementation, investigation, small fixes, code review and debugging to specialized sub-agents instead of doing them directly. Use ALWAYS when leaving plan mode to execute an approved plan, and on requests like "implement" / "implemente", "investigate" / "investigue", "fix" / "corrija", "review" / "revise", "debug" / "debuga" — before using Read/Grep/Edit/Bash yourself for those purposes.
+description: Routes implementation, investigation, small fixes, code review and debugging to specialized sub-agents instead of doing them directly. Use ALWAYS when leaving plan mode to execute an approved plan, and on requests like "execute the plan" / "execute o plano", "implement" / "implemente", "investigate" / "investigue", "fix" / "corrija", "review" / "revise", "debug" / "debuga" — before using Read/Grep/Edit/Bash yourself for those purposes.
 ---
 
 # Mandatory routing to sub-agents
@@ -20,7 +20,7 @@ that breaks the token budget this setup exists to protect.
 
 | Situation                                                                          | Sub-agent                 |
 | ---------------------------------------------------------------------------------- | ------------------------- |
-| Plan approved, execution starting                                                  | You (see "Executing an approved plan") |
+| Leaving plan mode with an approved plan, or "execute the plan" / "execute o plano" | You (see "Executing an approved plan") |
 | "Implement X" / "Implemente X" with clear, bounded scope                           | You, after `investigator` (see "Implementing without a plan") |
 | "Implement X" / "Implemente X" where X is a new feature or has open design         | `brainstorming` first (see "Implementing without a plan") |
 | Need to understand where something lives / how a flow works — "investigue"          | `investigator`            |
@@ -78,31 +78,54 @@ feature implemented in the wrong direction.
 
 ## Executing an approved plan
 
-When the user approves a plan and the session leaves plan mode, execution is
-your responsibility — this is the orchestrator's main use case, not an
-exception. The `writing-plans` skill ends here, and the `ExitPlanMode` hook
+When the user approves a plan and the session leaves plan mode, or asks for an
+existing plan file to be executed (usually in a new session), execution is your
+responsibility — this is the orchestrator's main use case, not an exception.
+The `writing-plans` skill ends here, and the `ExitPlanMode` hook
 announces that execution has started.
 
 **Where the plan is.** The path is announced when leaving plan mode. In Claude
 Code in plan mode it is the harness plan file (`~/.claude/plans/<slug>.md`);
-outside it, `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`. Read the plan
-before touching any file — the tasks carry exact paths, code and verification
-commands that avoid redundant investigation work.
+outside it, `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`.
+A path given by the user wins. Read the plan before touching any file — the
+tasks carry exact paths, signatures, decisions and verification commands that
+avoid redundant investigation work.
+
+**Right before the first edit of the execution,** not earlier, take a snapshot
+of the working tree. It includes uncommitted and untracked files, so what was
+there before the plan stays out of the final review, and it touches neither the
+tree nor the index:
+
+```bash
+index=$(mktemp) && cp "$(git rev-parse --git-path index)" "$index"
+GIT_INDEX_FILE="$index" git add -A
+GIT_INDEX_FILE="$index" git write-tree   # prints the snapshot hash
+rm "$index"
+```
+
+Write the hash into the plan's header (`Base: <hash>`) and run
+`git update-ref refs/lightstrator/<hash> <hash>`, so garbage collection does not
+remove it between sessions. If the plan already has a base, a previous session
+started the execution: keep it and resume from the first unticked checkbox.
 
 **One task at a time.** Do not implement the whole plan at once. For each task,
 in order:
 
 1. Read the full task (files, interfaces, all steps).
 2. Missing context the plan does not give? → `investigator`. If the plan
-   already carries the paths and the code, skip this step — investigating again
-   is waste.
+   already carries the paths and the decisions, skip this step — investigating
+   again is waste.
 3. Execute the steps. Mechanical fix inside a step → `quick-fixer`.
    Implementation with a design decision → you.
 4. A step that fails unexpectedly → `debugger` before trying again.
 5. Run the verification the task specifies (test, command, expected output).
-6. `code-reviewer` over the task's diff.
-7. Tick the checkboxes `- [ ]` → `- [x]` in the plan file.
-8. Commit, per the task's commit step.
+6. High-risk task — migration, authentication or permissions, payment,
+   irreversible data change? → `code-reviewer` over the task's diff now. Any
+   other task, and the only task of a one-task plan, waits for the final review.
+7. Tick the checkboxes `- [ ]` → `- [x]` of the steps that succeeded in the plan
+   file.
+8. Commit, per the task's commit step. If commits need the user's approval,
+   leave that step unticked and propose the commits after the final review.
 
 Only then move to the next task.
 
@@ -111,9 +134,18 @@ tell the user before improvising. Adjusting the plan is their call, not yours.
 Fixing it silently makes the plan and the code diverge, and the following tasks
 start assuming false things.
 
-**When finishing.** Run the plan's end-to-end verification section and report
-what passed and what did not. An incomplete or skipped task is reported as
-such — do not declare partial completion as done.
+**When finishing,** in order:
+
+1. Run the plan's end-to-end verification section.
+2. `code-reviewer` once over the whole diff. Take a second snapshot with the
+   same commands and state the scope in the delegation: `git diff <base> <end>`
+   — a bare `git diff` comes back empty once the tasks are committed and never
+   shows untracked files. This review is not optional.
+3. Fix the findings and run the affected verification again. Review again only
+   if a fix changed the design, with a new end snapshot. Then remove the ref:
+   `git update-ref -d refs/lightstrator/<base>`.
+4. Report what passed and what did not. An incomplete or skipped task is
+   reported as such — do not declare partial completion as done.
 
 ## Typical chaining
 
