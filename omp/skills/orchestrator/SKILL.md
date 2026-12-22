@@ -93,15 +93,23 @@ A path given by the user wins. Read the plan before touching any file — the
 tasks carry exact paths, signatures, decisions and verification commands that
 avoid redundant investigation work.
 
-**Right before the first edit of the execution,** not earlier, write the review
-base into the plan's header (`Base: <hash>`); the final review diffs against it.
-The hash is the output of `git stash create`, a snapshot that includes the
-changes already in the working tree without touching them, so they stay out of
-the review even in files the plan also edits. Empty output means a clean tree:
-use `git rev-parse HEAD`. The snapshot does not cover untracked files: list the
-ones that already exist next to the base. If the plan already has a base, a
-previous session started the execution: keep it and resume from the first
-unticked checkbox.
+**Right before the first edit of the execution,** not earlier, take a snapshot
+of the working tree. It includes uncommitted and untracked files, so what was
+there before the plan stays out of the final review, and it touches neither the
+tree nor the index:
+
+```bash
+index=$(mktemp) && cp "$(git rev-parse --git-path index)" "$index"
+GIT_INDEX_FILE="$index" git add -A
+GIT_INDEX_FILE="$index" git write-tree   # prints the snapshot hash
+rm "$index"
+```
+
+Write the hash into the plan's header (`Base: <hash>`) and run
+`git update-ref refs/lightstrator/<plan file name without .md> <hash>`, so
+garbage collection does not remove it between sessions. If the plan already has
+a base, a previous session started the execution: keep it and resume from the
+first unticked checkbox.
 
 **One task at a time.** Do not implement the whole plan at once. For each task,
 in order:
@@ -132,12 +140,13 @@ start assuming false things.
 **When finishing,** in order:
 
 1. Run the plan's end-to-end verification section.
-2. `code-reviewer` once over the whole diff. State the scope in the delegation:
-   `git diff <base>` plus the untracked files the plan created (not the ones
-   listed next to the base) — a bare `git diff` comes back empty once the tasks
-   are committed. This review is not optional.
+2. `code-reviewer` once over the whole diff. Take a second snapshot with the
+   same commands and state the scope in the delegation: `git diff <base> <end>`
+   — a bare `git diff` comes back empty once the tasks are committed and never
+   shows untracked files. This review is not optional.
 3. Fix the findings and run the affected verification again. Review again only
-   if a fix changed the design.
+   if a fix changed the design, with a new end snapshot. Then remove the ref:
+   `git update-ref -d refs/lightstrator/<plan file name without .md>`.
 4. Report what passed and what did not. An incomplete or skipped task is
    reported as such — do not declare partial completion as done.
 
