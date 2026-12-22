@@ -89,6 +89,7 @@ Whatever you read here stays in context and is resent on every turn until the pl
 - Long documents from sibling tasks (specs, plans, test cases) go in the same delegation, unless you need their exact wording.
 - Afterwards, open only the ranges you need to settle a decision or quote exactly. Do not reread what the map already answers.
 - Skip the delegation when the files and the pattern to follow are already in context, or when there is no existing code to map.
+- If this CLI has no native sub-agents, do not try to delegate: take on the `investigator` persona and answer the same questions inline, searching first and opening only the ranges that matter.
 
 **Exploring approaches:**
 
