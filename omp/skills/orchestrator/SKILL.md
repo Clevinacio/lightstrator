@@ -93,10 +93,13 @@ A path given by the user wins. Read the plan before touching any file — the
 tasks carry exact paths, signatures, decisions and verification commands that
 avoid redundant investigation work.
 
-**Together with the first edit of the execution,** not earlier, write the
-current commit into the plan's header (`Base: <git rev-parse HEAD>`); the final
-review diffs against it. If the working tree already had changes, list those
-files next to it: they stay out of the review. If the plan already has a base, a
+**Right before the first edit of the execution,** not earlier, write the review
+base into the plan's header (`Base: <hash>`); the final review diffs against it.
+The hash is the output of `git stash create`, a snapshot that includes the
+changes already in the working tree without touching them, so they stay out of
+the review even in files the plan also edits. Empty output means a clean tree:
+use `git rev-parse HEAD`. The snapshot does not cover untracked files: list the
+ones that already exist next to the base. If the plan already has a base, a
 previous session started the execution: keep it and resume from the first
 unticked checkbox.
 
@@ -130,9 +133,9 @@ start assuming false things.
 
 1. Run the plan's end-to-end verification section.
 2. `code-reviewer` once over the whole diff. State the scope in the delegation:
-   `git diff <base>` plus the untracked files the plan created — a bare
-   `git diff` comes back empty once the tasks are committed. This review is not
-   optional.
+   `git diff <base>` plus the untracked files the plan created (not the ones
+   listed next to the base) — a bare `git diff` comes back empty once the tasks
+   are committed. This review is not optional.
 3. Fix the findings and run the affected verification again. Review again only
    if a fix changed the design.
 4. Report what passed and what did not. An incomplete or skipped task is
